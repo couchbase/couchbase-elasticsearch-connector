@@ -5,16 +5,16 @@ concurrency:
 
 on:
   workflow_dispatch:
-  push:
-    paths-ignore:
-      - '*.md'
-      - '*.adoc'
-      - '.gitignore'
-      - '.editorconfig'
-      - 'examples/**'
-      - 'Dockerfile*'
-      - '.github/workflows/**'
-      - '!.github/workflows/run-tests.yml'
+#  push:
+#    paths-ignore:
+#      - '*.md'
+#      - '*.adoc'
+#      - '.gitignore'
+#      - '.editorconfig'
+#      - 'examples/**'
+#      - 'Dockerfile*'
+#      - '.github/workflows/**'
+#      - '!.github/workflows/run-tests.yml'
 
 jobs:
   build:

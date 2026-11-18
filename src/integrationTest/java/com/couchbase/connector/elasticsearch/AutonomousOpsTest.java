@@ -66,7 +66,7 @@ public class AutonomousOpsTest {
     couchbase = newCouchbaseCluster("couchbase/server:" + couchbaseVersion);
 
     System.out.println("Couchbase " + couchbase.getVersionString() +
-        " listening at http://" + DockerHelper.getDockerHost() + ":" + couchbase.getMappedPort(8091));
+        " listening at http://" + couchbase.getHost() + ":" + couchbase.getMappedPort(8091));
   }
 
   @AfterClass

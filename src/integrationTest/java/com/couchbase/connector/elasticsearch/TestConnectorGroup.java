@@ -27,6 +27,7 @@ import com.google.common.io.Closer;
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -105,14 +106,18 @@ class TestConnectorGroup implements Closeable {
     try {
       String consulAddress = consulCluster.getHostAndPort(consulAgentIndex).toString();
 
-      String command = startScript + " run" +
-          " --consul-agent=" + consulAddress +
-          " --group=" + groupName;
+      List<String> command = new ArrayList<>(List.of(
+          startScript, "run",
+          "--consul-agent=" + consulAddress,
+          "--group=" + groupName));
       if (serviceId != null) {
-        command += " --service-id=" + serviceId;
+        command.add("--service-id=" + serviceId);
       }
 
-      Process p = new ProcessBuilder("sh", "-c", command)
+      // Run the start script directly rather than via "sh -c". The script exec's the JVM, so the
+      // Process handle *is* the connector. With "sh -c", a shell that forks instead of exec'ing
+      // (e.g. dash, /bin/sh on Ubuntu) leaves destroy() killing only the shell, orphaning the JVM.
+      Process p = new ProcessBuilder(command)
           .inheritIO()
           .start();
       long pid = p.pid();
@@ -124,7 +129,7 @@ class TestConnectorGroup implements Closeable {
         }
       });
 
-      System.out.println("Started connector process " + pid + " with command: " + command);
+      System.out.println("Started connector process " + pid + " with command: " + String.join(" ", command));
 
       Closeable c = () -> {
         closeRequested.set(true);
